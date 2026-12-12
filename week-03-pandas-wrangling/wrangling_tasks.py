@@ -87,19 +87,17 @@ def clean_and_impute(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 def build_device_pivot(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Construct a summary pivot table:
-    - Index: 'operating_mode'
-    - Columns: 'status'
-    - Values: 'temperature'
-    - Aggregation function: 'mean' (rounded to 2 decimal places)
-    - Fill any missing combinations with 0.0
     
-    Args:
-        df (pd.DataFrame): Cleaned telemetry DataFrame
-        
-    Returns:
-        pd.DataFrame: Pivot table DataFrame
-    """
-    # TODO: Implement pd.pivot_table with mean aggregation
-    raise NotImplementedError("Task 3: Implement build_device_pivot")
+    pivot = pd.pivot_table(
+        df,
+        index='operating_mode',
+        columns='status',
+        values='temperature',
+        aggfunc='mean',
+        fill_value=0.0
+    )
+
+    # Round average temperatures to 2 decimal places
+    pivot = pivot.round(2)
+
+    return pivot
