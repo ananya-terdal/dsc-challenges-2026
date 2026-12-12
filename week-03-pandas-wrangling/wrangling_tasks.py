@@ -53,24 +53,38 @@ def optimize_memory(df: pd.DataFrame) -> Tuple[pd.DataFrame, float]:
 
   
 def clean_and_impute(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Clean and impute dirty telemetry records without data leakage:
-    1. Parse 'timestamp' into datetime64 objects using pd.to_datetime(..., format='mixed').
-    2. Normalize 'status' column to uppercase (e.g. 'online' -> 'ONLINE').
-    3. Drop exact duplicate records.
-    4. Impute missing 'temperature' by forward-filling (ffill) within each device_id group.
-       Any remaining leading NaNs should be filled with the overall temperature median.
-    5. Impute missing 'voltage' using the median voltage per device_id.
-    
-    Args:
-        df (pd.DataFrame): Input DataFrame
-        
-    Returns:
-        pd.DataFrame: Cleaned DataFrame with 0 missing values and no duplicates.
-    """
-    # TODO: Implement cleaning and groupby imputation
-    raise NotImplementedError("Task 2: Implement clean_and_impute")
 
+    # Create a copy of the original DataFrame
+    df = df.copy()
+
+    # 1. Convert timestamp into datetime format
+    df['timestamp'] = pd.to_datetime(
+        df['timestamp'], format='mixed'
+    )
+
+    # 2. Convert status values into uppercase
+    df['status'] = df['status'].str.upper()
+
+    # 3. Remove duplicate records
+    df = df.drop_duplicates()
+
+    # 4. Fill missing temperature using forward fill within each device
+    df['temperature'] = (
+        df.groupby('device_id')['temperature']
+        .ffill()
+    )
+
+    # Fill remaining missing temperatures with overall median
+    df['temperature'] = df['temperature'].fillna(
+        df['temperature'].median()
+    )
+
+    # 5. Fill missing voltage using median of each device
+    df['voltage'] = df['voltage'].fillna(
+        df.groupby('device_id')['voltage'].transform('median')
+    )
+
+    return df
 
 def build_device_pivot(df: pd.DataFrame) -> pd.DataFrame:
     """
